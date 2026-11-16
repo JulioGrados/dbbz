@@ -98,6 +98,16 @@ const ContactSchema = new Schema(
         type: Schema.Types.ObjectId,
         ref: 'Tag'
       }
+    ],
+    // Campos personalizados libres que el equipo añade a cada contacto
+    // (ej. { key: 'Presupuesto', value: '50000' }). El valor siempre es texto.
+    // No hay catálogo por empresa: el CRM sugiere los nombres que la empresa
+    // ya usa (distinct de customFields.key) para no duplicar 'Ciudad'/'ciudad'.
+    customFields: [
+      {
+        key: { type: String, trim: true, required: true },
+        value: { type: String, default: '' }
+      }
     ]
   },
   {
@@ -136,6 +146,12 @@ ContactSchema.index(
 ContactSchema.index(
   { company: 1, waUserId: 1 },
   { name: 'company_waUserId', partialFilterExpression: { waUserId: { $exists: true } } }
+)
+
+// Sugerencias de nombres de campos personalizados por empresa (distinct).
+ContactSchema.index(
+  { company: 1, 'customFields.key': 1 },
+  { name: 'company_customFieldKey', partialFilterExpression: { 'customFields.key': { $exists: true } } }
 )
 
 module.exports = mongoose.model('Contact', ContactSchema)
