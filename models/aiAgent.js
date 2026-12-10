@@ -4,9 +4,11 @@ const mongoose = require('mongoose')
 const Schema = mongoose.Schema
 const timestamp = require('mongoose-timestamp')
 
-// Agentes IA que una empresa activó desde crmbz (/agents). Hoy solo existe
-// 'daily_report' (Reporte diario de conversaciones): uno por empresa, atado a
-// la conexión de WhatsApp que se eligió al activarlo.
+// Agentes IA que una empresa activó desde crmbz (/agents): uno por empresa y
+// tipo, atado a la conexión de WhatsApp que se eligió al activarlo.
+//   · daily_report: Reporte diario de conversaciones.
+//   · form_filler:  Completar la ficha desde WhatsApp (transcribe audios entrantes
+//                   y propone valores de campos; una persona los aprueba).
 const AiAgentSchema = new Schema(
     {
         company: {
@@ -16,7 +18,7 @@ const AiAgentSchema = new Schema(
         },
         type: {
             type: String,
-            enum: ['daily_report'],
+            enum: ['daily_report', 'form_filler'],
             required: true
         },
         connection: {
@@ -35,6 +37,12 @@ const AiAgentSchema = new Schema(
         },
         activatedAt: {
             type: Date
+        },
+        // Opciones por tipo de agente (todas apagadas por defecto).
+        //   · askMissing (form_filler): el bot de IA del chat pregunta los datos
+        //     de la ficha que faltan y los deja como sugerencias pendientes.
+        settings: {
+            askMissing: { type: Boolean, default: false }
         }
     }
 )

@@ -189,6 +189,16 @@ const MessageSchema = new Schema(
       recordingUrl: { type: String },
       startAt: { type: Date }
     },
+    // Transcripción de una nota de voz entrante (agente "Completar ficha").
+    // Solo existe si la empresa activó el agente; el resto de mensajes no lo tiene.
+    transcript: {
+      status: { type: String, enum: ['pending', 'done', 'error', 'skipped'] },
+      text: { type: String },
+      language: { type: String },
+      model: { type: String },
+      error: { type: String },
+      at: { type: Date }
+    },
     // Encuesta de elección única (WAHA sendPoll). El voto del cliente llega por
     // el evento poll.vote y se guarda como un mensaje entrante que cita la encuesta.
     poll: {
