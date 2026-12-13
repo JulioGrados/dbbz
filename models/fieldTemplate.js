@@ -4,7 +4,8 @@ const mongoose = require('mongoose')
 const Schema = mongoose.Schema
 const timestamp = require('mongoose-timestamp')
 
-// Plantilla de ficha de una empresa: qué campos personalizados se quieren
+// Ficha de una empresa (puede tener varias; las activas se usan juntas y una
+// misma key no puede estar en dos fichas activas): qué campos personalizados se quieren
 // completar, con su tipo y sus opciones cerradas. La usa el agente "Completar
 // ficha" para saber qué buscar en las conversaciones.
 //
@@ -25,6 +26,9 @@ const FieldSchema = new Schema(
     options: [{ type: String, trim: true }],
     unit: { type: String, trim: true },
     group: { type: String, trim: true },
+    // Descripción opcional del campo (hasta 300 caracteres): qué es el dato y cómo
+    // reconocerlo. La IA la lee para buscarlo con más precisión. En el CRM se
+    // muestra como «Descripción (opcional)».
     hint: { type: String, trim: true }
   },
   { _id: true }
@@ -54,6 +58,11 @@ const FieldTemplateSchema = new Schema(
     },
     fields: [FieldSchema],
     createdBy: {
+      type: Schema.Types.ObjectId,
+      ref: 'User'
+    },
+    // Última persona que cambió la ficha (con updatedAt: "Última modificación").
+    updatedBy: {
       type: Schema.Types.ObjectId,
       ref: 'User'
     }

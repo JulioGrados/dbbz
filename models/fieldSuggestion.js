@@ -28,9 +28,11 @@ const FieldSuggestionSchema = new Schema(
     },
     source: {
       type: String,
-      enum: ['whatsapp', 'audio', 'call', 'import'],
+      enum: ['whatsapp', 'audio', 'call', 'import', 'recording'],
       default: 'whatsapp'
     },
+    // Grabación de campo de la que salió (source 'recording').
+    recording: { type: Schema.Types.ObjectId, ref: 'Recording' },
     // Mensajes de los que salió el valor (el de la cita primero).
     messages: [{ type: Schema.Types.ObjectId, ref: 'Message' }],
     template: {

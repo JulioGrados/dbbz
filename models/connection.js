@@ -184,6 +184,18 @@ const ConnectionSchema = new Schema(
         user: { type: Schema.Types.ObjectId, ref: 'User' }
       }
     ],
+    // ==================== CAMPOS TWILIO (llamadas con IA) ====================
+    twilioAccountSid: {
+      type: String
+    },
+    // Oculto por defecto: no viaja en los listados de conexiones al navegador.
+    twilioAuthToken: {
+      type: String,
+      select: false
+    },
+    twilioNumber: {
+      type: String // +5112345678 (número de Twilio desde el que se llama)
+    },
     // ==================== CAMPOS TELEGRAM ====================
     telegramBotToken: {
       type: String

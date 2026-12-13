@@ -21,6 +21,9 @@ const MessageSchema = new Schema(
     senderId: {
       type: String
     },
+    // Nota de sistema de una conversación grabada (agente "Conversaciones grabadas"):
+    // al tocarla, el CRM abre la grabación y su transcripción.
+    recording: { type: Schema.Types.ObjectId, ref: 'Recording' },
     typeMsg: {
       type: String,
       enum: ['text', 'image', 'video', 'document', 'extendedText', 'quoted', 'audio', 'note', 'contact', 'contactsArray', 'sticker', 'location', 'template', 'request_welcome', 'call', 'unsupported', 'poll']

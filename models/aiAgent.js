@@ -9,6 +9,10 @@ const timestamp = require('mongoose-timestamp')
 //   · daily_report: Reporte diario de conversaciones.
 //   · form_filler:  Completar la ficha desde WhatsApp (transcribe audios entrantes
 //                   y propone valores de campos; una persona los aprueba).
+//   · duplicates:   Detector de contactos duplicados (propone pares; una persona
+//                   los fusiona o los marca como distintos).
+//   · field_audio:  Audio del yachachiq (transcribe entrevistas de campo, separa
+//                   yachachiq / usuario y propone datos de la ficha).
 const AiAgentSchema = new Schema(
     {
         company: {
@@ -18,13 +22,15 @@ const AiAgentSchema = new Schema(
         },
         type: {
             type: String,
-            enum: ['daily_report', 'form_filler'],
+            enum: ['daily_report', 'form_filler', 'duplicates', 'field_audio', 'voice_call'],
             required: true
         },
+        // Obligatoria salvo en `duplicates` (todos los contactos) y `field_audio`
+        // (ahí es opcional: la conexión por la que los yachachiq reenvían audios).
         connection: {
             type: Schema.Types.ObjectId,
             ref: 'Connection',
-            required: true
+            required: function () { return !['duplicates', 'field_audio'].includes(this.type) }
         },
         status: {
             type: String,
@@ -39,11 +45,19 @@ const AiAgentSchema = new Schema(
             type: Date
         },
         // Opciones por tipo de agente (todas apagadas por defecto).
-        //   · askMissing (form_filler): el bot de IA del chat pregunta los datos
-        //     de la ficha que faltan y los deja como sugerencias pendientes.
+        //   · fieldAgents (field_audio): celulares de los yachachiq (formato 51XXXXXXXXX);
+        //     sus audios por WhatsApp se toman como grabaciones de campo.
+        //   · assistantName, voice, purpose, maxCallMinutes (voice_call): la conexión es la de Twilio.
         settings: {
-            askMissing: { type: Boolean, default: false }
-        }
+            fieldAgents: [{ _id: false, mobile: { type: String }, name: { type: String } }],
+            // voice_call: cómo se presenta la IA al llamar (nombre, voz, para qué llama, minutos máximos).
+            assistantName: { type: String },
+            voice: { type: String },
+            purpose: { type: String },
+            maxCallMinutes: { type: Number }
+        },
+        // Último escaneo del detector de duplicados: { at, contacts, pairs, ms }
+        lastRun: { type: Schema.Types.Mixed }
     }
 )
 
