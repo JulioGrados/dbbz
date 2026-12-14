@@ -48,13 +48,15 @@ const AiAgentSchema = new Schema(
         //   · fieldAgents (field_audio): celulares de los yachachiq (formato 51XXXXXXXXX);
         //     sus audios por WhatsApp se toman como grabaciones de campo.
         //   · assistantName, voice, purpose, maxCallMinutes (voice_call): la conexión es la de Twilio.
+        //   · askMissing (form_filler): el bot de IA del chat pregunta los datos de la ficha que faltan.
         settings: {
             fieldAgents: [{ _id: false, mobile: { type: String }, name: { type: String } }],
             // voice_call: cómo se presenta la IA al llamar (nombre, voz, para qué llama, minutos máximos).
             assistantName: { type: String },
             voice: { type: String },
             purpose: { type: String },
-            maxCallMinutes: { type: Number }
+            maxCallMinutes: { type: Number },
+            askMissing: { type: Boolean }
         },
         // Último escaneo del detector de duplicados: { at, contacts, pairs, ms }
         lastRun: { type: Schema.Types.Mixed }

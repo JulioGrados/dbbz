@@ -14,6 +14,8 @@ const ContactImportSchema = new Schema(
     fileName: { type: String },
     // [{ column: 'Nº DNI', target: 'dni' | 'mobile' | … | 'field' | 'custom' | 'ignore', key: 'Centro poblado' }]
     mapping: [{ _id: false, column: String, target: String, key: String }],
+    // Respuestas unificadas: en «Sexo», «M» se guardó como «Masculino» (se recuerda).
+    valueMap: [{ _id: false, key: String, from: String, to: String }],
     // { onExisting: 'fill' | 'replace' | 'skip', tagName }
     options: { type: Schema.Types.Mixed },
     tag: { type: Schema.Types.ObjectId, ref: 'Tag' },
